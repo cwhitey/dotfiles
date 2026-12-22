@@ -38,7 +38,7 @@ Run these tasks from the repository:
 bb tasks          # Show available tasks
 bb link           # Link dotfiles and clean broken links
 bb deps           # Install the Homebrew profile
-bb setup          # deps, link and shell:install
+bb setup          # deps, link, shell:install and bat:cache
 bb shell:install  # Install missing plugins and regenerate the loader
 bb shell:update   # Update plugins and regenerate the loader
 ```
