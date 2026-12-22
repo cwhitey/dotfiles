@@ -1,7 +1,8 @@
-tap "buo/cask-upgrade"
-tap "d12frosted/emacs-plus"
-tap "railwaycat/emacsmacport"
-tap "withgraphite/tap"
+tap "buo/cask-upgrade", trusted: true
+tap "d12frosted/emacs-plus", trusted: true
+tap "railwaycat/emacsmacport", trusted: true
+tap "withgraphite/tap", trusted: true
+tap "sdkman/tap", trusted: true
 # Zsh framework and plugin manager
 brew "zimfw"
 # Directory previews in fzf-tab
@@ -12,12 +13,6 @@ brew "awscli"
 brew "autojump"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
-# User-friendly launcher for Bazel
-brew "bazelisk"
-# Memory upgrade for your coding agent
-brew "beads"
-# Double-entry accounting tool that works on plain text files
-brew "beancount"
 # GNU File, Shell, and Text utilities
 brew "coreutils"
 # Docker command-line client
@@ -28,6 +23,8 @@ brew "fd"
 brew "fnm"
 # Command-line fuzzy finder written in Go
 brew "fzf"
+# Switch between java versions
+brew "sdkman-cli"
 # GitHub command-line tool
 brew "gh"
 # Distributed revision control system
@@ -60,8 +57,6 @@ brew "openjdk"
 brew "pure"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
-# SDK manager initialized by Zsh startup
-brew "sdkman-cli"
 # Source-code syntax highlighter
 # brew "source-highlight"
 # Command-line interface for running and interacting with Temporal Server and UI
@@ -77,32 +72,32 @@ brew "tree"
 # Internet file retriever
 brew "wget"
 # GNU Emacs text editor
-brew "d12frosted/emacs-plus/emacs-plus@29", link: false
+# brew "d12frosted/emacs-plus/emacs-plus@29", link: false
 # GNU Emacs text editor
-brew "d12frosted/emacs-plus/emacs-plus@30"
+# brew "d12frosted/emacs-plus/emacs-plus@30"
 # GNU Emacs text editor
-brew "d12frosted/emacs-plus/emacs-plus@31"
+# brew "d12frosted/emacs-plus/emacs-plus@31"
 # YAMAMOTO Mitsuharu's Mac port of GNU Emacs
-brew "railwaycat/emacsmacport/emacs-mac@29", link: false
+# brew "railwaycat/emacsmacport/emacs-mac@29", link: false
 # Scriptable scratchpad for developers
-cask "boop"
+# cask "boop"
 # OpenAI's coding agent that runs in your terminal
-cask "codex"
+# cask "codex"
 # AI agent operator
-cask "commander"
+# cask "commander"
 # Claude code parallelisation
-cask "conductor"
+# cask "conductor"
 # Plain-text editor for web pages, program source codes and more
-cask "coteditor"
+# cask "coteditor"
 # Write, edit, and chat about your code with AI
-cask "cursor"
+# cask "cursor"
 cask "font-blex-mono-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
 # Knowledge base that works on top of a local folder of plain text Markdown files
-cask "obsidian"
+# cask "obsidian"
 # Control your tools with a few keystrokes
-cask "raycast"
+# cask "raycast"
 # Move and resize windows using keyboard shortcuts or snap areas
 cask "rectangle"
 # Menu bar app that provides more control over Night Shift
@@ -114,18 +109,8 @@ cask "spotify"
 # To-do list
 cask "todoist-app"
 # SSH server for teams managing distributed infrastructure
-cask "tsh"
+# cask "tsh"
 # Open-source code editor
-cask "visual-studio-code"
-# Rust-based terminal
-cask "warp"
-# GPU-accelerated cross-platform terminal emulator and multiplexer
-cask "wezterm"
+# cask "visual-studio-code"
 # Multiplayer code editor
 cask "zed"
-vscode "bierner.markdown-mermaid"
-vscode "mechatroner.rainbow-csv"
-vscode "mermaidchart.vscode-mermaid-chart"
-vscode "ms-azuretools.vscode-containers"
-vscode "ms-azuretools.vscode-docker"
-vscode "ms-vscode-remote.remote-containers"
