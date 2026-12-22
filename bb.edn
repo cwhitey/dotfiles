@@ -15,10 +15,8 @@
   {:doc "Update Zsh plugins and rebuild the Zim loader"
    :task (shell "zsh -f modules/zsh/scripts/plugins.zsh update")}
 
-  bat:cache
-  {:doc "Rebuild bat's theme cache (run after editing modules/bat/themes)"
-   :task (shell "bat cache --build")}
-
   setup
   {:doc "Set up a new Mac after Homebrew and Babashka are installed"
-   :depends [deps link shell:install bat:cache]}}}
+   :depends [deps link shell:install]
+   ;; bat loads themes (modules/bat/themes, linked by `link`) from a cache.
+   :task (shell "bat cache --build")}}}

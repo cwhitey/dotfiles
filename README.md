@@ -22,8 +22,8 @@ bb setup
 ```
 
 `bb setup` installs the full [Brewfile](modules/osx/Brewfile) (command-line tools
-and applications), links dotfiles, installs Zim plugins, and builds bat's theme
-cache. Use `bb deps` to install only the Brewfile profile.
+and applications), links dotfiles, and installs Zim plugins. Use `bb deps` to
+install only the Brewfile profile.
 
 Emacs and Doom are not installed by `bb setup`; see [Emacs](#emacs) below.
 
@@ -38,10 +38,9 @@ Run these tasks from the repository:
 bb tasks          # Show available tasks
 bb link           # Link dotfiles and clean broken links
 bb deps           # Install the Homebrew profile
-bb setup          # deps, link, shell:install and bat:cache
+bb setup          # deps, link and shell:install
 bb shell:install  # Install missing plugins and regenerate the loader
 bb shell:update   # Update plugins and regenerate the loader
-bb bat:cache      # Rebuild bat's theme cache
 ```
 
 Homebrew manages Zim itself (`brew upgrade zimfw`). Existing Antidote caches
@@ -55,13 +54,6 @@ optional and not in the Brewfile.
 
 Use the supported `glow` command for terminal Markdown viewing; it is included
 in the Brewfile.
-
-## Colours
-
-The shell, prompt, fzf and bat use ANSI palette colours, so they follow the
-terminal's theme. bat (and `less`, `ccat` and delta through it) uses the
-`moria-ansi` theme in `modules/bat/themes`, linked to `~/.config/bat`. After
-editing a theme, run `bb bat:cache`.
 
 ## Per-machine config
 
