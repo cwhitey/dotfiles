@@ -48,7 +48,8 @@
 [core]
 	excludesfile = ~/.gitignore
 
-# Allow local customizations in the .gitconfig_local file
+# Allow local customizations in the .gitconfig_local file (untracked, per machine;
+# e.g. a work identity for work repos)
 [include]
 	path = ~/.gitconfig_local
 [magithub]
