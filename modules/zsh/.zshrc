@@ -83,11 +83,17 @@ fi
 ###
 # after-package-load overrides
 ###
-export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=240"
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=8"
 
 ###
 # Theme
 ###
+# Use ANSI slots (0-15) so Pure follows the terminal theme instead of fixed 256-colour indices.
+zstyle :prompt:pure:git:branch color 8
+zstyle :prompt:pure:git:dirty color yellow
+zstyle :prompt:pure:host color 8
+zstyle :prompt:pure:user color 8
+zstyle :prompt:pure:virtualenv color 8
 autoload -U promptinit; promptinit
 prompt pure
 
