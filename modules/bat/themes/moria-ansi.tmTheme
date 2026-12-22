@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  highlight's "moria" token-to-colour mapping, expressed in ANSI palette slots so
+  it follows the terminal theme.
+  bat colour encoding: #NN000000 = ANSI palette index NN (hex), #00000001 = terminal default.
+  bat loads themes from a cache: rerun its cache build after editing (XML comments can't hold the flag's double dash).
+-->
+<plist version="1.0">
+<dict>
+  <key>name</key>
+  <string>moria-ansi</string>
+  <key>settings</key>
+  <array>
+    <dict>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#00000001</string>
+        <key>background</key>
+        <string>#00000001</string>
+        <key>gutterForeground</key>
+        <string>#08000000</string>
+      </dict>
+    </dict>
+
+    <!-- moria Number, String: green -->
+    <dict>
+      <key>scope</key>
+      <string>string, constant.numeric, string punctuation.definition.string</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#02000000</string>
+      </dict>
+    </dict>
+
+    <!-- moria BlockComment/LineComment: pale khaki, nearest slot yellow -->
+    <dict>
+      <key>scope</key>
+      <string>comment, comment punctuation.definition.comment</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#03000000</string>
+      </dict>
+    </dict>
+
+    <!-- moria Escape: tan -->
+    <dict>
+      <key>scope</key>
+      <string>constant.character.escape</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#0B000000</string>
+      </dict>
+    </dict>
+
+    <!-- moria Operator: grey -->
+    <dict>
+      <key>scope</key>
+      <string>keyword.operator, punctuation</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#08000000</string>
+        <key>fontStyle</key>
+        <string></string>
+      </dict>
+    </dict>
+
+    <!-- moria Keywords[1] (keywords): bold blue -->
+    <dict>
+      <key>scope</key>
+      <string>keyword, storage.modifier, keyword.control</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#04000000</string>
+        <key>fontStyle</key>
+        <string>bold</string>
+      </dict>
+    </dict>
+
+    <!-- moria Keywords[2] (types, language constants): bold salmon, nearest slot red -->
+    <dict>
+      <key>scope</key>
+      <string>storage.type, support.type, support.class, entity.name.type, entity.name.class, constant.language</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#01000000</string>
+        <key>fontStyle</key>
+        <string>bold</string>
+      </dict>
+    </dict>
+
+    <!-- moria Keywords[3] (builtins): bright green -->
+    <dict>
+      <key>scope</key>
+      <string>support.function, support.constant, variable.language</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#0A000000</string>
+      </dict>
+    </dict>
+
+    <!-- moria Keywords[4] (function names and calls): magenta -->
+    <dict>
+      <key>scope</key>
+      <string>entity.name.function, meta.function-call entity.name.function, variable.function</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#05000000</string>
+      </dict>
+    </dict>
+
+    <!-- moria Interpolation: violet-blue -->
+    <dict>
+      <key>scope</key>
+      <string>meta.interpolation, punctuation.section.interpolation, punctuation.definition.template-expression</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#0C000000</string>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>

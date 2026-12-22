@@ -45,7 +45,7 @@ brew "glow"
 # Open source programming language to build simple/reliable/efficient software
 brew "go"
 # Convert source code to formatted text with syntax highlighting
-brew "highlight"
+# brew "highlight"
 # Kubernetes command-line interface
 brew "kubernetes-cli"
 # Simple terminal UI for git commands
@@ -63,7 +63,7 @@ brew "ripgrep"
 # SDK manager initialized by Zsh startup
 brew "sdkman-cli"
 # Source-code syntax highlighter
-brew "source-highlight"
+# brew "source-highlight"
 # Command-line interface for running and interacting with Temporal Server and UI
 brew "temporal"
 # Code-search similar to ack

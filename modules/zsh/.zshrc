@@ -57,8 +57,11 @@ WORDCHARS='*?_-.[]~=&;!#$%^(){}<>'
 # Interactive terminal environment
 export LSCOLORS='exfxcxdxbxGxDxabagacad'
 export LS_COLORS='di=34:ln=35:so=32:pi=33:ex=31:bd=36;01:cd=33;01:su=31;40;07:sg=36;40;07:tw=32;40;07:ow=33;40;07:'
+# highlight's moria colours on ANSI slots, so bat/delta follow the terminal theme (modules/bat/themes)
+export BAT_THEME='moria-ansi'
 export PAGER='less'
-export LESSOPEN="| /opt/homebrew/bin/highlight %s --out-format xterm256 --line-numbers --quiet --force --style moria"
+# plain: the less alias already adds line numbers (-N)
+export LESSOPEN="| bat --color=always --style=plain %s"
 export LESS=' -R'
 if [[ "$OSTYPE" == darwin* ]]; then
     export BROWSER='open'
