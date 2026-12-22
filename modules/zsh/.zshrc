@@ -116,7 +116,10 @@ source $ZCONFIG/aliases.zsh
 # know about the Zed code editor's flags (e.g. -n), so it breaks file completion
 compdef _files zed
 
+
+# load local zsh config
 [ -f $ZCONFIG/local.zsh ] && source $ZCONFIG/local.zsh || true
+[ -f ~/.zshlocal ] && source ~/.zshlocal || true
 
 # autojump
 [ -f /opt/homebrew/etc/profile.d/autojump.sh ] && . /opt/homebrew/etc/profile.d/autojump.sh
@@ -126,11 +129,14 @@ if [[ "$TERM_PROGRAM" == "kiro" ]] && (( $+commands[kiro] )); then
 fi
 export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
 
+# homebrew
 [[ -r "$HOME/.local/bin/env" ]] && source "$HOME/.local/bin/env"
 
 # fnm (Fast Node Manager) — auto-switch Node on cd via .node-version / .nvmrc
 eval "$(fnm env --use-on-cd --shell zsh)"
 
-# SDKMAN (must be at the end of the file)
+# SDKMAN
 export SDKMAN_DIR=$(brew --prefix sdkman-cli)/libexec
 [[ -s "${SDKMAN_DIR}/bin/sdkman-init.sh" ]] && source "${SDKMAN_DIR}/bin/sdkman-init.sh"
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
