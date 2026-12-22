@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Hand the current coding-agent session off to a new git worktree, in a new Rex tab.
+# Works for omp, Claude Code and Codex.
+#
+#   rex-worktree-fork open <branch> [--harness omp|claude|codex] <<'EOF'
+#   <handoff text>
+#   EOF
+#       A fresh session starts in the worktree with the handoff text (read from stdin)
+#       as its first prompt, so its context is only what you wrote.
+#
+# Calls the Rex action worktree_new, which opens a tab in the repo, runs
+# `wt switch --create <branch>` there and then this script's `start`.
+set -euo pipefail
+
+self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+die() { echo "rex-worktree-fork: $*" >&2; exit 1; }
+usage() { sed -n '2,12s/^# \{0,1\}//p' "$self" >&2; exit 2; }
+
+# The handoff text reaches the new tab through its environment, so no file is written.
+handoff_var=REX_WORKTREE_HANDOFF
+handoff_preamble="You are continuing work handed off from another agent session, now in a new \
+git worktree on its own branch (your current directory). Uncommitted changes from the \
+original checkout are not here. Read the handoff, check the files it names, then carry on.
+
+"
+
+detect_harness() {
+  # omp also sets CLAUDECODE=1, so check it first.
+  if [[ -n ${PI_SESSION_FILE:-} ]]; then echo omp
+  elif [[ -n ${CODEX_THREAD_ID:-} ]]; then echo codex
+  elif [[ -n ${CLAUDE_CODE_SESSION_ID:-}${CLAUDECODE:-} ]]; then echo claude
+  else die "can't tell which coding agent this is; pass --harness"
+  fi
+}
+
+check_harness() {
+  case $1 in omp | claude | codex) ;; *) die "unknown harness '$1' (expected omp, claude or codex)" ;; esac
+}
+
+open() {
+  [[ $# -ge 1 && $1 != -* ]] || usage
+  local branch=$1 harness=""
+  shift
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      --harness) harness=${2:?--harness needs a value}; shift 2 ;;
+      *) usage ;;
+    esac
+  done
+
+  local repo client handoff env
+  repo=$(git rev-parse --show-toplevel 2>/dev/null) || die "$PWD is not inside a git repository"
+  harness=${harness:-$(detect_harness)}
+  check_harness "$harness"
+
+  [[ ! -t 0 ]] || die "pipe the handoff text on stdin"
+  handoff=$(cat)
+  [[ -n ${handoff//[[:space:]]/} ]] || die "the handoff text on stdin is empty"
+  env=$(jq -nc --arg k "$handoff_var" --arg v "$handoff" '{($k): $v}')
+
+  client=${REX_CLIENT:-$(rex client ls --json | jq -r '[.clients[] | select(.info.kind == "app")][0].client_id // empty')}
+  [[ -n $client ]] || die "no Rex app is connected"
+
+  # -b runs the action as if from this agent's pane, so the tab opens in its session.
+  rex -C "$client" do worktree_new ${REX_BLOCK:+-b "$REX_BLOCK"} --args "$(
+    jq -nc --arg branch "$branch" --arg cwd "$repo" --arg command "$(printf %q "$self") start $harness" \
+      --argjson env "$env" '{branch: $branch, cwd: $cwd, command: $command, env: $env}'
+  )"
+}
+
+# In the new tab: start a fresh session with the handoff as its first prompt.
+start() {
+  [[ $# -eq 1 ]] || usage
+  check_harness "$1"
+  local handoff=${!handoff_var:-}
+  [[ -n $handoff ]] || die "$handoff_var is not set in this tab"
+  unset "$handoff_var"
+  exec "$1" "$handoff_preamble$handoff"
+}
+
+case ${1:-} in
+  open) shift; open "$@" ;;
+  start) shift; start "$@" ;;
+  *) usage ;;
+esac

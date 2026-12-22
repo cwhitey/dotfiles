@@ -14,5 +14,6 @@
   {:target "~/.zshrc"                        :source "modules/zsh/.zshrc"}
   {:target "~/.zshenv"                       :source "modules/zsh/.zshenv"}
   {:target "~/.zimrc"                        :source "modules/zsh/.zimrc"}
-  {:target "~/.config/bat"                   :source "modules/bat"}]
+  {:target "~/.config/bat"                   :source "modules/bat"}
+  {:target "~/.config/rex"                   :source "modules/rex"}]
  :clean ["~"]}

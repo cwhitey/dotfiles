@@ -60,6 +60,15 @@ These files are sourced if present and stay out of the repository:
 - `~/.zshlocal` and `modules/zsh/config/local.zsh` (gitignored): sourced by
   `.zshrc`.
 
+## Rex
+
+`modules/rex` is linked to `~/.config/rex`: `init.lua` (key bindings, the
+`worktree_new` action, resume rules) and `bin/` scripts. After editing
+`init.lua`, run `rex config reload`.
+
+Appearance (theme, font, tab and sidebar layout) is set in the app's Settings and
+is not part of the config file.
+
 ## Emacs
 
 The Doom config is linked to `~/.config/doom`. Install Doom into
