@@ -4,7 +4,7 @@
    :task (apply shell "bb" "link/link.clj" *command-line-args*)}
 
   deps
-  {:doc "Install the full Homebrew package, app, and VS Code extension profile"
+  {:doc "Install the full Homebrew package and app profile"
    :task (shell "brew bundle --file=modules/osx/Brewfile")}
 
   shell:install
