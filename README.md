@@ -48,9 +48,6 @@ are no longer used. Your aliases, keybindings and Homebrew Pure prompt remain
 in use. Other tool integrations in `.zshrc`, such as fnm and SDKMAN, still need
 their respective tools installed.
 
-`.zshrc` also runs `wt config shell init zsh` for
-[worktrunk](https://worktrunk.dev) (`wt`), installed by the Brewfile.
-
 Use the supported `glow` command for terminal Markdown viewing; it is included
 in the Brewfile.
 
