@@ -52,3 +52,37 @@
 ;(unpin! pinned-package another-pinned-package)
 ;; ...Or *all* packages (NOT RECOMMENDED; will likely break things)
 ;(unpin! t)
+
+;; Agent Client Protocol shell for Claude Code, Codex, Gemini, etc.
+(package! agent-shell)
+(package! acp)
+(package! shell-maker)
+
+;; AI Code Interface: unified transient menu over Claude Code, Codex, etc.
+(package! ai-code)
+;; Terminal backend. Pure elisp, avoids vterm's native module (not enabled in
+;; init.el and likely unsupported on Neomacs).
+(package! eat)
+
+;; Claude Code in an eat terminal buffer, one session per project.
+(package! claudemacs
+  :recipe (:host github :repo "cpoile/claudemacs"))
+
+(package! portal
+  :recipe (:host github :repo "xiaoxinghu/portal" :branch "stable"))
+
+;; Roost: run coding agents in git worktrees + tmux, drawn with Ghostel.
+(package! ghostel)
+(package! ghostel-tmux :recipe (:host github :repo "dakra/ghostel-tmux"))
+(package! roost
+  :recipe (:host github :repo "csheaff/roost" :files ("roost*.el" "scripts")))
+
+;; M-x Machina: persistent, named coding agents with worktrees (not on MELPA).
+;; Recipe mirrors upstream packaging/mx-machina so the `mxm` CLI and Claude hook
+;; bridge ship with the build. Interfaces (agent-shell/acp/shell-maker/eat) are
+;; declared above.
+(package! mx-machina
+  :recipe (:host github :repo "eliraz-refael/m-x-machina"
+           :files (:defaults ("scripts" "scripts/claude-events.py"
+                                        "scripts/mxm"
+                                        "scripts/emacs-agents"))))

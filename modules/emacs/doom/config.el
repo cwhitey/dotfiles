@@ -26,7 +26,7 @@
 ;; There are two ways to load a theme. Both assume the theme is installed and
 ;; available. You can either set `doom-theme' or manually load a theme with the
 ;; `load-theme' function.
-(setq doom-theme 'doom-one)
+(setq doom-theme 'doom-dracula)
 
 ;; If you use `org' and don't want your org files in the default location below,
 ;; change `org-directory'. It must be set before org loads!
@@ -72,3 +72,79 @@
 (use-package! protobuf-mode
   :mode "\\.proto\\'"
   :defer-incrementally t)
+
+;; agent-shell: talk to coding agents (Claude Code etc.) over ACP.
+;; Uses the Claude subscription login (`claude login`) rather than an API key.
+(use-package! agent-shell
+  :defer t
+  :commands (agent-shell agent-shell-anthropic-start-claude-code)
+  :init
+  (map! :leader
+        (:prefix ("o c" . "coding agent")
+         :desc "Start agent shell"  "a" #'agent-shell
+         :desc "Claude Code"        "c" #'agent-shell-anthropic-start-claude-code))
+  :config
+  (setq agent-shell-inhibit-system-sleep nil)
+  (setq agent-shell-anthropic-authentication
+        (agent-shell-anthropic-make-authentication :login t)))
+
+(use-package! ai-code
+  :defer t
+  :commands (ai-code-menu)
+  :init
+  (map! :leader
+        (:prefix ("o i" . "ai-code")
+         :desc "AI Code menu" "m" #'ai-code-menu)
+        :desc "AI Code menu" "A" #'ai-code-menu)
+  :config
+  (ai-code-set-backend 'claude-code)
+  (setq ai-code-backends-infra-terminal-backend 'eat
+        ai-code-auto-test-type 'ask-me)
+  (global-auto-revert-mode 1)
+  (setq auto-revert-interval 1)
+  (after! magit
+    (ai-code-magit-setup-transients)))
+
+;; claudemacs: Claude Code in an `eat' terminal buffer, one session per project.
+(use-package! claudemacs
+  :commands (claudemacs-start-menu claudemacs-resume-menu claudemacs-transient-menu)
+  :init
+  (map! :leader
+        (:prefix ("o m" . "claudemacs")
+         :desc "Claudemacs menu"   "m" #'claudemacs-transient-menu
+         :desc "Start Claude"      "a" #'claudemacs-start-menu
+         :desc "Resume Claude"     "r" #'claudemacs-resume-menu))
+  :config
+  (setq claudemacs-m-return-is-submit t))
+
+(after! eat
+  (setq eat-term-scrollback-size 400000))
+
+(use-package! portal
+  :commands (portal-hello portal-terminal portal-render-markdown
+             portal-excalidraw portal-excalidraw-scratch))
+
+;; roost: a fleet of coding agents, each in its own worktree + tmux session.
+;; Loaded eagerly so `roost-watch-mode' notices waiting agents from startup.
+;; `M-x roost-doctor' checks prerequisites (tmux, python, agent CLIs).
+
+;; Keep build-log variables out of Roost's tmux server and agent panes:
+;; with CI or NO_COLOR set, Claude Code shows code blocks without highlighting.
+(setenv "CI" nil)
+(setenv "NO_COLOR" nil)
+
+(use-package! roost
+  :demand t
+  :init
+  (map! :leader :desc "Roost" "r" #'roost-dispatch)  ; C-c r
+  :config
+  ;; No desktop notifications: every Roost notification goes through this
+  ;; function, so `ignore' drops them all. The mode-line count and
+  ;; `roost-next-waiting' still show which agents are waiting.
+  (setq roost-notify-function #'ignore)
+  (roost-watch-mode 1))
+
+;; M-x Machina: sidebar/board for named agents. Leader bindings (SPC o a ...)
+;; and Evil motion-state keys come from its optional Doom library.
+(use-package! mx-machina-doom
+  :demand t)
