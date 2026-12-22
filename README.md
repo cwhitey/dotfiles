@@ -25,7 +25,7 @@ bb setup
 and applications), links dotfiles, and installs Zim plugins. Use `bb deps` to
 install only the Brewfile profile.
 
-Emacs and Doom are not installed by `bb setup`; see [Emacs](#emacs) below.
+Doom is not installed by `bb setup`; see [Emacs](#emacs) below.
 
 Plugins are declared in `modules/zsh/.zimrc` (linked to `~/.zimrc`). Edit that
 list to add or remove plugins, then open a new terminal: Zim installs missing
@@ -61,13 +61,6 @@ These files are sourced if present and stay out of the repository:
   `.zshrc`.
 
 ## Emacs
-
-Emacs is not in the Brewfile. Install emacs-plus 31, which
-`modules/emacs/scripts/e` expects:
-
-```sh
-brew install d12frosted/emacs-plus/emacs-plus@31
-```
 
 The Doom config is linked to `~/.config/doom`. Install Doom into
 `~/.config/emacs` by following its

@@ -78,7 +78,7 @@ brew "worktrunk"
 # GNU Emacs text editor
 # brew "d12frosted/emacs-plus/emacs-plus@30"
 # GNU Emacs text editor
-# brew "d12frosted/emacs-plus/emacs-plus@31"
+brew "d12frosted/emacs-plus/emacs-plus@31"
 # YAMAMOTO Mitsuharu's Mac port of GNU Emacs
 # brew "railwaycat/emacsmacport/emacs-mac@29", link: false
 # Scriptable scratchpad for developers
