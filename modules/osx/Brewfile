@@ -19,6 +19,8 @@ brew "coreutils"
 brew "docker"
 # Simple, fast and user-friendly alternative to find
 brew "fd"
+# Sync agent skills across AI CLI tools from one source and manifest
+brew "skillshare"
 # Fast Node.js version manager used by Zsh startup
 brew "fnm"
 # Command-line fuzzy finder written in Go
