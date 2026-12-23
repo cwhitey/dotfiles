@@ -51,6 +51,11 @@ rex.bind("ctrl+x>b", "pane.go_to")
 --   rex -C <app> do worktree_new branch=feature/x cwd=/path/to/repo command='omp --fork …'
 -- `command` is shell text the new tab runs once it is in the worktree; `env` is extra
 -- environment for the tab's shell.
+-- Run from the picker while the focused pane runs a coding agent, it first offers to hand
+-- that agent's session off instead. The new tab runs `rex-worktree-fork start-from`: Haiku
+-- writes the handoff from the agent pane's scrollback, then a fresh session of the same
+-- agent starts on its default model. The agent itself is left alone. An agent drawn on the
+-- alternate screen keeps no scrollback, so it is asked to use its worktree-fork skill instead.
 rex.action{
   name        = "worktree_new",
   title       = "Worktree: New…",
@@ -69,11 +74,84 @@ rex.action{
       return r ~= nil and r.ok
     end
 
+    local function shell_quote(s) return "'" .. s:gsub("'", "'\\''") .. "'" end
+
+    -- Whether the program is drawing on the alternate screen, which keeps no scrollback.
+    local function alt_screen()
+      local r = rex.block.call(terminal, "modes", {})
+      for _, m in ipairs(r and r.modes or {}) do
+        if m.set and not m.ansi and (m.number == 1049 or m.number == 1047 or m.number == 47) then return true end
+      end
+      return false
+    end
+
+    local function focused_block()
+      local view = rex.session.view{}
+      for _, w in ipairs(view and view.windows or {}) do
+        if w.window_id == view.active_window_id then return w.focused_block_id end
+      end
+    end
+
+    local function ask_branch()
+      return rex.ui.input{
+        title       = "New worktree branch",
+        placeholder = "feature/…",
+        confirm     = "Create worktree",
+      }
+    end
+
+    -- The coding agent a process is, if any: the program it reported for Rex to resume it
+    -- (Rex knows omp, Claude Code, Codex, Gemini, OpenCode, Pi, Vibe and more), else by name.
+    local agents = { omp = true, claude = true, codex = true }
+    local function agent_of(p)
+      if not p then return nil end
+      local r = rex.block.call(terminal, "program_resume_records", {})
+      for _, rec in ipairs(r and r.records or {}) do
+        if rec.chosen and rec.owner and rec.owner.pid == p.pid then return rec.program end
+      end
+      local name = (p.argv0 or p.name or ""):match("[^/]+$")
+      if agents[name] then return name end
+    end
+
+    local proc
+    if not args.cwd then proc = rex.block.call(terminal, "process", {}) end
+
+    -- From the picker (no command) in an agent's pane: offer a handoff.
+    local agent = not args.command and proc and agent_of(proc.foreground)
+    if agent then
+      local choice = rex.ui.pick{
+        title = "New worktree from this agent session",
+        items = {
+          { id = "handoff", title = "Hand off this session",
+            subtitle = "A handoff is written; a fresh session starts from it in the new tab" },
+          { id = "plain", title = "Empty worktree", subtitle = "A shell in the new worktree, nothing handed off" },
+        },
+      }
+      if choice == nil then return end
+      if choice == "handoff" then
+        local branch = ask_branch()
+        if branch == nil or branch == "" then return end
+        local block = not alt_screen() and focused_block()
+        if block then
+          args.branch = branch
+          args.command = shell_quote(proc.home .. "/.config/rex/bin/rex-worktree-fork") .. " start-from "
+            .. shell_quote(agent) .. " " .. shell_quote(block) .. " " .. shell_quote(branch)
+        else
+          rex.block.call(terminal, "write", { data = "Use the worktree-fork skill to hand this session off to "
+            .. "a new worktree on branch `" .. branch .. "`. The branch name is already confirmed; don't ask again." })
+          -- Agents treat text and Enter arriving together as a paste and insert a newline,
+          -- so send Enter on its own.
+          rex.exec({ "/bin/sleep", "0.2" })
+          rex.block.call(terminal, "write", { data = "\r" })
+          return
+        end
+      end
+    end
+
     local cwd = args.cwd
     if cwd then
       if not in_repo(cwd) then error("worktree_new: " .. cwd .. " is not inside a git repository") end
     else
-      local proc = rex.block.call(terminal, "process", {})
       local candidates = {}
       if proc.foreground and proc.foreground.cwd then candidates[#candidates + 1] = proc.foreground.cwd end
       for _, p in ipairs(proc.ancestors or {}) do
@@ -100,15 +178,10 @@ rex.action{
       end
     end
 
-    local branch = args.branch or rex.ui.input{
-      title       = "New worktree branch",
-      placeholder = "feature/…",
-      confirm     = "Create worktree",
-    }
+    local branch = args.branch or ask_branch()
     if branch == nil or branch == "" then return end
 
-    local quoted = "'" .. branch:gsub("'", "'\\''") .. "'"
-    local input = "wt switch --create " .. quoted
+    local input = "wt switch --create " .. shell_quote(branch)
     if args.command then input = input .. " && " .. args.command end
     local win = rex.session.new_window{
       window_label = branch,
