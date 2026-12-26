@@ -131,14 +131,23 @@ rex.action{
       if choice == "handoff" then
         local branch = ask_branch()
         if branch == nil or branch == "" then return end
+        -- Optional: left empty, the handoff covers the most recent work.
+        local focus = rex.ui.input{
+          title       = "What should the new session work on? (optional)",
+          placeholder = "Leave empty to hand off the most recent work",
+          confirm     = "Hand off",
+        }
+        if focus == nil then return end
         local block = not alt_screen() and focused_block()
         if block then
           args.branch = branch
           args.command = shell_quote(proc.home .. "/.config/rex/bin/rex-worktree-fork") .. " start-from "
             .. shell_quote(agent) .. " " .. shell_quote(block) .. " " .. shell_quote(branch)
+          if focus ~= "" then args.command = args.command .. " " .. shell_quote(focus) end
         else
           rex.block.call(terminal, "write", { data = "Use the worktree-fork skill to hand this session off to "
-            .. "a new worktree on branch `" .. branch .. "`. The branch name is already confirmed; don't ask again." })
+            .. "a new worktree on branch `" .. branch .. "`. The branch name is already confirmed; don't ask again."
+            .. (focus ~= "" and (" Hand off only this: " .. focus) or "") })
           -- Agents treat text and Enter arriving together as a paste and insert a newline,
           -- so send Enter on its own.
           rex.exec({ "/bin/sleep", "0.2" })

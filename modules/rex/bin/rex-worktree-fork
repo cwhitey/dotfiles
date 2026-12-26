@@ -11,11 +11,11 @@
 # Calls the Rex action worktree_new, which opens a tab in the repo, runs
 # `wt switch --create <branch>` there and then this script's `start`.
 #
-#   rex-worktree-fork start-from <agent> <block> <branch>
+#   rex-worktree-fork start-from <agent> <block> <branch> [<focus>]
 #       Run by worktree_new in the new tab when you pick "Hand off this session":
 #       Haiku writes the handoff from what the agent's pane <block> shows (its screen
 #       and scrollback, so any agent works), then a fresh session of <agent> starts
-#       with it, on that agent's default model.
+#       with it, on that agent's default model. <focus>, if given, says what to hand off.
 set -euo pipefail
 
 self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
@@ -102,8 +102,8 @@ Write the note for the work the session was most recently doing, as the branch n
 Leave out how the session got there and anything the agent can read from the repo. Skip a section with nothing to say. At most 250 words. Output only the note.'
 
 start_from() {
-  [[ $# -eq 3 ]] || usage
-  local harness=$1 block=$2 branch=$3 transcript handoff
+  [[ $# -eq 3 || $# -eq 4 ]] || usage
+  local harness=$1 block=$2 branch=$3 focus=${4:-} transcript handoff
   # Drop the padding and rules a TUI draws, which are most of the bytes, not the conversation.
   transcript=$(rex capture -b "$block" --unwrap |
     sed -E 's/[[:space:]]+$//; s/^[[:space:]]+//; s/ {4,}/  /g; s/([─━═│┃]){8,}/\1\1\1/g' |
@@ -122,6 +122,10 @@ start_from() {
       echo "</transcript>"
       echo
       echo "$handoff_prompt"
+      if [[ -n $focus ]]; then
+        echo
+        echo "The user named what to hand off, which overrides the branch name and the most recent work: <focus>$focus</focus>. Write the note for that only, and leave out unrelated work in the transcript."
+      fi
     } | omp -p --model haiku --thinking off --no-tools --no-session --no-lsp --system-prompt "$handoff_system"
   ) || die "Haiku failed to write the handoff"
   [[ -n ${handoff//[[:space:]]/} ]] || die "Haiku wrote an empty handoff"
